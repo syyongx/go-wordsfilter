@@ -32,3 +32,22 @@ func TestWordsFilter(t *testing.T) {
 		t.Errorf("Test Contains expect true, get %T, %v", c2, c2)
 	}
 }
+
+func TestContainsRestartsAfterPartialMatch(t *testing.T) {
+	wf := New()
+	root := wf.Generate([]string{"Miyamoto Musashi", "妲己", "aab", "cat", "cats"})
+	for _, tt := range []struct {
+		text string
+		want bool
+	}{
+		{"Morning 妲己", true},
+		{"aaab", true},
+		{"cat!", true},
+		{"ca-t", false},
+		{"Morning", false},
+	} {
+		if got := wf.Contains(tt.text, root); got != tt.want {
+			t.Errorf("Contains(%q) = %t, want %t", tt.text, got, tt.want)
+		}
+	}
+}
