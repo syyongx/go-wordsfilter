@@ -136,21 +136,17 @@ func (node *Node) contains(text string, root map[string]*Node) bool {
 	if root == nil || text == "" {
 		return false
 	}
-	textr := []rune(text)
-	end := len(textr) - 1
-	for i := 0; i <= end; i++ {
-		word := string(textr[i])
-		if n, ok := root[word]; ok {
-			if i == end {
-				return n.Placeholders != ""
-			} else {
-				if len(n.Child) == 0 { // last
-					return true
-				}
-				root = n.Child
+	for start := range text {
+		children := root
+		for _, r := range text[start:] {
+			n, ok := children[string(r)]
+			if !ok {
+				break
 			}
-		} else {
-			continue
+			if n.Placeholders != "" {
+				return true
+			}
+			children = n.Child
 		}
 	}
 	return false
